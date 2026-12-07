@@ -1,94 +1,196 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PhotoSmart Tools - Free Online Photo Tools</title>
+<title>PhotoSmart Tools - Free Photo Editor</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f7fc;color:#17233c}
-header{background:#fff;padding:20px;text-align:center;border-bottom:1px solid #ddd}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fc;color:#17233c}
+header{background:white;text-align:center;padding:22px;border-bottom:1px solid #ddd}
 header h1{color:#1769e0;margin:0}
-main{max-width:850px;margin:35px auto;padding:16px}
-.hero{text-align:center;margin-bottom:30px}
-.hero h2{font-size:30px}
-.card{background:white;padding:25px;border-radius:15px;box-shadow:0 4px 18px #0001;margin-bottom:20px}
-input,button{width:100%;padding:13px;margin-top:12px;border-radius:8px}
-button{border:0;background:#1769e0;color:white;font-size:16px;cursor:pointer}
-button:disabled{opacity:.5}
-#preview{max-width:100%;max-height:300px;margin-top:15px}
+main{max-width:850px;margin:25px auto;padding:15px}
+.hero{text-align:center;margin-bottom:25px}
+.card{background:white;padding:20px;border-radius:14px;margin:18px 0;box-shadow:0 3px 15px #0001}
+button{background:#1769e0;color:white;border:0;padding:13px;border-radius:8px;width:100%;margin-top:12px;font-size:16px}
+input{margin:12px 0;max-width:100%}
+canvas{width:100%;height:auto;border:1px solid #ddd;margin-top:12px;touch-action:none}
+.download{display:block;margin-top:15px;color:#1769e0;font-weight:bold}
 footer{text-align:center;padding:25px;color:#667}
 </style>
 </head>
 <body>
-<header><h1>PhotoSmart Tools</h1>
-<p>Free Online Photo Tools</p></header>
+<header>
+<h1>PhotoSmart Tools</h1>
+<p>Free Online Photo Tools</p>
+</header>
 <main>
-<section class="hero">
+<div class="hero">
 <h2>फोटो के सभी काम अब आसान!</h2>
-<p>मुफ्त में फोटो का साइज कम करें। जल्द ही और टूल भी आएँगे।</p>
-</section>
+<p>मुफ्त फोटो एडिटिंग टूल इस्तेमाल करें।</p>
+</div>
+
 <section class="card">
-<h2>फोटो का साइज कम करें</h2>
-<p>अपने मोबाइल या कंप्यूटर से फोटो चुनें।</p>
-<input type="file" id="file" accept="image/jpeg,image/png,image/webp">
-<img id="preview" hidden alt="Selected photo preview">
-<label for="quality">फोटो की क्वालिटी</label>
+<h2>1. फोटो का साइज कम करें</h2>
+<p>फोटो चुनें और उसकी क्वालिटी कम करके डाउनलोड करें।</p>
+<input type="file" id="compressFile" accept="image/*">
+<br>
+<label>फोटो क्वालिटी: <span id="qualityText">70%</span></label>
 <input type="range" id="quality" min="20" max="90" value="70">
-<p id="qualityText">क्वालिटी: 70%</p>
-<button id="compress" disabled>फोटो कंप्रेस करें</button>
-<a id="download" hidden download="compressed-photo.jpg">कंप्रेस फोटो डाउनलोड करें</a>
-<p id="result"></p>
+<button id="compressBtn" disabled>फोटो कंप्रेस करें</button>
+<p id="compressResult"></p>
+<a id="compressDownload" class="download" hidden download="compressed-photo.jpg">कंप्रेस फोटो डाउनलोड करें</a>
+</section>
+
+<section class="card">
+<h2>2. फोटो क्रॉप करें</h2>
+<p>फोटो चुनें। फिर फोटो पर उंगली या माउस से उस हिस्से को चुनें जिसे रखना है।</p>
+<input type="file" id="cropFile" accept="image/*">
+<canvas id="cropCanvas" hidden></canvas>
+<button id="cropBtn" disabled>क्रॉप फोटो डाउनलोड करें</button>
+<p id="cropResult"></p>
+<a id="cropDownload" class="download" hidden download="cropped-photo.png">क्रॉप फोटो डाउनलोड करें</a>
 </section>
 </main>
 <footer>© 2026 PhotoSmart Tools</footer>
+
 <script>
-const file=document.getElementById('file');
-const preview=document.getElementById('preview');
+const compressFile=document.getElementById('compressFile');
 const quality=document.getElementById('quality');
-const compress=document.getElementById('compress');
-const download=document.getElementById('download');
-const result=document.getElementById('result');
-let selectedImage=null;
-let oldUrl=null;
-file.addEventListener('change',()=>{
-const f=file.files[0];
+const compressBtn=document.getElementById('compressBtn');
+let compressImage=null;
+
+compressFile.onchange=()=>{
+const f=compressFile.files[0];
 if(!f)return;
-if(!f.type.startsWith('image/')){result.textContent='कृपया सही फोटो चुनें।';return;}
-if(f.size>15*1024*1024){result.textContent='15 MB से छोटी फोटो चुनें।';return;}
-selectedImage=f;
-if(oldUrl)URL.revokeObjectURL(oldUrl);
-oldUrl=URL.createObjectURL(f);
-preview.src=oldUrl;
-preview.hidden=false;
-compress.disabled=false;
-download.hidden=true;
-result.textContent='मूल फोटो: '+(f.size/1024).toFixed(1)+' KB';
-});
-quality.addEventListener('input',()=>{
-document.getElementById('qualityText').textContent='क्वालिटी: '+quality.value+'%';
-});
-compress.addEventListener('click',()=>{
-if(!selectedImage)return;
-const img=new Image();
-img.onload=()=>{
-const canvas=document.createElement('canvas');
-canvas.width=img.naturalWidth;
-canvas.height=img.naturalHeight;
-canvas.getContext('2d').drawImage(img,0,0);
-canvas.toBlob(blob=>{
-if(!blob){result.textContent='फोटो तैयार नहीं हो पाई।';return;}
+if(f.size>15*1024*1024){alert('15 MB से छोटी फोटो चुनें।');return;}
+compressImage=new Image();
+compressImage.onload=()=>compressBtn.disabled=false;
+compressImage.src=URL.createObjectURL(f);
+};
+
+quality.oninput=()=>{
+document.getElementById('qualityText').textContent=quality.value+'%';
+};
+
+compressBtn.onclick=()=>{
+if(!compressImage)return;
+const c=document.createElement('canvas');
+c.width=compressImage.naturalWidth;
+c.height=compressImage.naturalHeight;
+c.getContext('2d').drawImage(compressImage,0,0);
+c.toBlob(blob=>{
+if(!blob)return;
 const url=URL.createObjectURL(blob);
-download.href=url;
-download.hidden=false;
-download.style.display='block';
-download.style.marginTop='15px';
-result.textContent='नई फोटो का साइज: '+(blob.size/1024).toFixed(1)+' KB';
+const a=document.getElementById('compressDownload');
+a.href=url;
+a.hidden=false;
+document.getElementById('compressResult').textContent=
+'नई फोटो का साइज: '+(blob.size/1024).toFixed(1)+' KB';
 },'image/jpeg',Number(quality.value)/100);
 };
-img.onerror=()=>result.textContent='फोटो पढ़ने में समस्या हुई।';
-img.src=URL.createObjectURL(selectedImage);
+
+const cropFile=document.getElementById('cropFile');
+const canvas=document.getElementById('cropCanvas');
+const ctx=canvas.getContext('2d');
+const cropBtn=document.getElementById('cropBtn');
+let cropImage=null, start=null, selection=null, displayScale=1;
+
+function drawCrop(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+ctx.drawImage(cropImage,0,0,canvas.width,canvas.height);
+if(selection){
+ctx.fillStyle='rgba(0,0,0,.48)';
+ctx.fillRect(0,0,canvas.width,canvas.height);
+ctx.clearRect(selection.x,selection.y,selection.w,selection.h);
+ctx.strokeStyle='#1680ff';
+ctx.lineWidth=3;
+ctx.strokeRect(selection.x,selection.y,selection.w,selection.h);
+}
+}
+
+cropFile.onchange=()=>{
+const f=cropFile.files[0];
+if(!f)return;
+if(f.size>15*1024*1024){alert('15 MB से छोटी फोटो चुनें।');return;}
+cropImage=new Image();
+cropImage.onload=()=>{
+const maxWidth=750;
+displayScale=Math.min(1,maxWidth/cropImage.naturalWidth);
+canvas.width=Math.round(cropImage.naturalWidth*displayScale);
+canvas.height=Math.round(cropImage.naturalHeight*displayScale);
+canvas.hidden=false;
+selection=null;
+drawCrop();
+cropBtn.disabled=false;
+document.getElementById('cropResult').textContent='अब फोटो पर उंगली से क्रॉप वाला हिस्सा चुनें।';
+};
+cropImage.src=URL.createObjectURL(f);
+};
+
+function point(e){
+const r=canvas.getBoundingClientRect();
+return {
+x:Math.max(0,Math.min(canvas.width,(e.clientX-r.left)*canvas.width/r.width)),
+y:Math.max(0,Math.min(canvas.height,(e.clientY-r.top)*canvas.height/r.height))
+};
+}
+
+canvas.addEventListener('pointerdown',e=>{
+if(!cropImage)return;
+canvas.setPointerCapture(e.pointerId);
+start=point(e);
+selection={x:start.x,y:start.y,w:0,h:0};
+drawCrop();
 });
+
+canvas.addEventListener('pointermove',e=>{
+if(!start)return;
+const p=point(e);
+selection={
+x:Math.min(start.x,p.x),
+y:Math.min(start.y,p.y),
+w:Math.abs(p.x-start.x),
+h:Math.abs(p.y-start.y)
+};
+drawCrop();
+});
+
+function finish(){
+if(!start)return;
+start=null;
+if(!selection || selection.w<5 || selection.h<5){
+selection=null;
+drawCrop();
+document.getElementById('cropResult').textContent='कृपया बड़ा हिस्सा चुनें।';
+return;
+}
+document.getElementById('cropResult').textContent='क्रॉप वाला हिस्सा चुन लिया गया है।';
+}
+canvas.addEventListener('pointerup',finish);
+canvas.addEventListener('pointercancel',finish);
+
+cropBtn.onclick=()=>{
+if(!cropImage||!selection)return;
+const scale=cropImage.naturalWidth/canvas.width;
+const x=Math.round(selection.x*scale);
+const y=Math.round(selection.y*scale);
+const w=Math.round(selection.w*scale);
+const h=Math.round(selection.h*scale);
+const out=document.createElement('canvas');
+out.width=w;
+out.height=h;
+out.getContext('2d').drawImage(cropImage,x,y,w,h,0,0,w,h);
+out.toBlob(blob=>{
+if(!blob)return;
+const url=URL.createObjectURL(blob);
+const a=document.getElementById('cropDownload');
+a.href=url;
+a.hidden=false;
+document.getElementById('cropResult').textContent='आपकी क्रॉप फोटो तैयार है!';
+},'image/png');
+};
 </script>
 </body>
 </html>
