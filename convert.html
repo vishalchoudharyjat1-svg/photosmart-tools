@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JPG PNG Converter - PhotoSmart Tools</title>
+<style>
+body{font-family:Arial;background:#f3f6fc;color:#17233c;margin:0;padding:20px}
+main{max-width:650px;margin:30px auto}
+.card{background:white;padding:22px;border-radius:14px;box-shadow:0 3px 15px #0001}
+h1{color:#1769e0;text-align:center}
+input,select,button{width:100%;padding:13px;margin:12px 0;box-sizing:border-box}
+button{background:#1769e0;color:white;border:0;border-radius:8px;font-size:16px}
+a{display:block;margin-top:15px;color:#1769e0;font-weight:bold}
+img{max-width:100%;margin-top:15px}
+</style>
+</head>
+<body>
+<main>
+<div class="card">
+<h1>PhotoSmart Tools</h1>
+<h2>JPG और PNG Converter</h2>
+<p>अपनी फोटो चुनें और उसका फॉर्मेट बदलें।</p>
+<input type="file" id="file" accept="image/jpeg,image/png">
+<select id="format">
+<option value="image/png">PNG में बदलें</option>
+<option value="image/jpeg">JPG में बदलें</option>
+</select>
+<button id="convert" disabled>फोटो कन्वर्ट करें</button>
+<p id="status"></p>
+<img id="preview" hidden alt="Converted photo preview">
+<a id="download" hidden>कन्वर्ट फोटो डाउनलोड करें</a>
+<p><a href="index.html">मुख्य पेज पर वापस जाएँ</a></p>
+</div>
+</main>
+<script>
+let selected=null;
+const file=document.getElementById('file');
+const button=document.getElementById('convert');
+const status=document.getElementById('status');
+file.onchange=()=>{
+selected=file.files[0];
+if(!selected)return;
+if(selected.size>15*1024*1024){
+status.textContent='15 MB से छोटी फोटो चुनें।';
+button.disabled=true;
+return;
+}
+button.disabled=false;
+status.textContent='फोटो चुनी गई है।';
+};
+button.onclick=()=>{
+if(!selected)return;
+const img=new Image();
+img.onload=()=>{
+const c=document.createElement('canvas');
+c.width=img.naturalWidth;
+c.height=img.naturalHeight;
+c.getContext('2d').drawImage(img,0,0);
+const type=document.getElementById('format').value;
+c.toBlob(blob=>{
+if(!blob){status.textContent='कन्वर्जन नहीं हो पाया।';return;}
+const url=URL.createObjectURL(blob);
+const ext=type==='image/png'?'png':'jpg';
+const a=document.getElementById('download');
+a.href=url;
+a.download='photosmart-converted.'+ext;
+a.textContent='कन्वर्ट फोटो डाउनलोड करें';
+a.hidden=false;
+const preview=document.getElementById('preview');
+preview.src=url;
+preview.hidden=false;
+status.textContent='आपकी फोटो तैयार है!';
+},type,0.90);
+};
+img.onerror=()=>status.textContent='फोटो पढ़ने में समस्या हुई।';
+img.src=URL.createObjectURL(selected);
+};
+</script>
+</body>
+</html>
