@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhotoSmart Tools - Free Online Photo Tools</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f7fc;color:#17233c}
+header{background:#fff;padding:20px;text-align:center;border-bottom:1px solid #ddd}
+header h1{color:#1769e0;margin:0}
+main{max-width:850px;margin:35px auto;padding:16px}
+.hero{text-align:center;margin-bottom:30px}
+.hero h2{font-size:30px}
+.card{background:white;padding:25px;border-radius:15px;box-shadow:0 4px 18px #0001;margin-bottom:20px}
+input,button{width:100%;padding:13px;margin-top:12px;border-radius:8px}
+button{border:0;background:#1769e0;color:white;font-size:16px;cursor:pointer}
+button:disabled{opacity:.5}
+#preview{max-width:100%;max-height:300px;margin-top:15px}
+footer{text-align:center;padding:25px;color:#667}
+</style>
+</head>
+<body>
+<header><h1>PhotoSmart Tools</h1>
+<p>Free Online Photo Tools</p></header>
+<main>
+<section class="hero">
+<h2>फोटो के सभी काम अब आसान!</h2>
+<p>मुफ्त में फोटो का साइज कम करें। जल्द ही और टूल भी आएँगे।</p>
+</section>
+<section class="card">
+<h2>फोटो का साइज कम करें</h2>
+<p>अपने मोबाइल या कंप्यूटर से फोटो चुनें।</p>
+<input type="file" id="file" accept="image/jpeg,image/png,image/webp">
+<img id="preview" hidden alt="Selected photo preview">
+<label for="quality">फोटो की क्वालिटी</label>
+<input type="range" id="quality" min="20" max="90" value="70">
+<p id="qualityText">क्वालिटी: 70%</p>
+<button id="compress" disabled>फोटो कंप्रेस करें</button>
+<a id="download" hidden download="compressed-photo.jpg">कंप्रेस फोटो डाउनलोड करें</a>
+<p id="result"></p>
+</section>
+</main>
+<footer>© 2026 PhotoSmart Tools</footer>
+<script>
+const file=document.getElementById('file');
+const preview=document.getElementById('preview');
+const quality=document.getElementById('quality');
+const compress=document.getElementById('compress');
+const download=document.getElementById('download');
+const result=document.getElementById('result');
+let selectedImage=null;
+let oldUrl=null;
+file.addEventListener('change',()=>{
+const f=file.files[0];
+if(!f)return;
+if(!f.type.startsWith('image/')){result.textContent='कृपया सही फोटो चुनें।';return;}
+if(f.size>15*1024*1024){result.textContent='15 MB से छोटी फोटो चुनें।';return;}
+selectedImage=f;
+if(oldUrl)URL.revokeObjectURL(oldUrl);
+oldUrl=URL.createObjectURL(f);
+preview.src=oldUrl;
+preview.hidden=false;
+compress.disabled=false;
+download.hidden=true;
+result.textContent='मूल फोटो: '+(f.size/1024).toFixed(1)+' KB';
+});
+quality.addEventListener('input',()=>{
+document.getElementById('qualityText').textContent='क्वालिटी: '+quality.value+'%';
+});
+compress.addEventListener('click',()=>{
+if(!selectedImage)return;
+const img=new Image();
+img.onload=()=>{
+const canvas=document.createElement('canvas');
+canvas.width=img.naturalWidth;
+canvas.height=img.naturalHeight;
+canvas.getContext('2d').drawImage(img,0,0);
+canvas.toBlob(blob=>{
+if(!blob){result.textContent='फोटो तैयार नहीं हो पाई।';return;}
+const url=URL.createObjectURL(blob);
+download.href=url;
+download.hidden=false;
+download.style.display='block';
+download.style.marginTop='15px';
+result.textContent='नई फोटो का साइज: '+(blob.size/1024).toFixed(1)+' KB';
+},'image/jpeg',Number(quality.value)/100);
+};
+img.onerror=()=>result.textContent='फोटो पढ़ने में समस्या हुई।';
+img.src=URL.createObjectURL(selectedImage);
+});
+</script>
+</body>
+</html>
